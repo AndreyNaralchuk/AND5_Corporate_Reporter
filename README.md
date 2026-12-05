@@ -3,6 +3,7 @@
 Full description: [docs/README_FULL.md](docs/README_FULL.md).
 
 ![Java](https://img.shields.io/badge/Java-%23ED8B00.svg?style=for-the-badge&logo=openjdk&logoColor=white)
+![JWt](https://img.shields.io/badge/JWt%203.2.0-Java%20Web%20Toolkit-%23005B96.svg?style=for-the-badge)
 ![Maven](https://img.shields.io/badge/Maven-%23C71A36.svg?style=for-the-badge&logo=apachemaven&logoColor=white)
 ![Tomcat](https://img.shields.io/badge/Tomcat%209-%23F8DC75.svg?style=for-the-badge&logo=apachetomcat&logoColor=black)
 ![Jetty](https://img.shields.io/badge/Jetty-%23FC390E.svg?style=for-the-badge)
