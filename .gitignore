@@ -1,0 +1,11 @@
+# Build output and IDE files
+target/
+.vs/
+backups/
+
+
+# Secrets: never commit
+*.local.properties
+.env
+*.pfx
+*.key

@@ -1,0 +1,10 @@
+# Example of a LOCAL config file. Copy it OUTSIDE the project (for example to the config folder of your server),
+# remove ".example" from the name, set the real password, and restrict the file rights to your own user.
+# Then set the environment variable AND5_CORPREPORTER_CONFIG to the full path of the copy.
+# Keys in this file replace the keys of corpreporter.properties inside the WAR.
+# NEVER put the real file in the project folder or in git.
+servername=localhost
+port=1433
+dbname=AND5_corpDB
+dbuser=corp_reporter
+dbpassword=<put-the-password-here>
