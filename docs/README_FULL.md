@@ -392,7 +392,7 @@ ORDER BY o.order_id;
 
 ## 10. Excel file
 
-On `Orders`, click `Export to Excel`. A link `Download AND5_Orders_<date>.xlsx` appears. Click it to save the file. The file has the orders that are shown now (all filters are applied). If you change a filter, the link goes away: click `Export to Excel` again.
+On `Orders`, click `Export to Excel`. A link `Download Orders_<date>.xlsx` appears. Click it to save the file. The file has the orders that are shown now (all filters are applied). If you change a filter, the link goes away: click `Export to Excel` again.
 
 | Sheet | Holds |
 |---|---|

@@ -65,7 +65,7 @@ public class CorpReporterApplication extends WApplication {
 
     public CorpReporterApplication(WEnvironment env) {
         super(env);
-        setTitle("AND5 Corporate Reporter");
+        setTitle("Corporate Reporter");
         addStyles();
         setFavicon();
 
@@ -75,6 +75,10 @@ public class CorpReporterApplication extends WApplication {
         WContainerWidget panel = new WContainerWidget();
         panel.setStyleClass("panel");
         root.addWidget(panel);
+
+        WText brand = new WText("<span class=\"brandMark\">CR</span><span class=\"brandName\">Corporate Reporter</span>");
+        brand.setStyleClass("brand");
+        panel.addWidget(brand);
 
         WText panelTitle = new WText("Filters");
         panelTitle.setStyleClass("panelTitle");
@@ -128,38 +132,48 @@ public class CorpReporterApplication extends WApplication {
         content.setStyleClass("content");
         root.addWidget(content);
 
-        WText heading = new WText("AND5 Corporate Reporter");
+        WText heading = new WText("Corporate Reporter");
         heading.setStyleClass("heading");
         content.addWidget(heading);
-        content.addWidget(new WBreak());
+        WText subtitle = new WText("Customers, products and orders");
+        subtitle.setStyleClass("subtitle");
+        content.addWidget(subtitle);
+
+        WContainerWidget toolbar = new WContainerWidget();
+        toolbar.setStyleClass("toolbar");
+        content.addWidget(toolbar);
 
         for (final DatabaseActivities.DataSet ds : DatabaseActivities.DataSet.values()) {
             WPushButton b = new WPushButton(ds.title);
+            b.setStyleClass("tabBtn");
             tabButtons[ds.ordinal()] = b;
             b.clicked().addListener(this, new Signal.Listener() {
                 public void trigger() {
                     loadDataSet(ds);
                 }
             });
-            content.addWidget(b);
+            toolbar.addWidget(b);
         }
+        exportButton.setStyleClass("exportBtn");
         exportButton.setMargin(new WLength(20), Side.Left);
         exportButton.clicked().addListener(this, new Signal.Listener() {
             public void trigger() {
                 exportToExcel();
             }
         });
-        content.addWidget(exportButton);
-        downloadAnchor.setMargin(new WLength(10), Side.Left);
+        toolbar.addWidget(exportButton);
+        downloadAnchor.setStyleClass("downloadLink");
+        downloadAnchor.setMargin(new WLength(14), Side.Left);
         downloadAnchor.setHidden(true);
-        content.addWidget(downloadAnchor);
-        content.addWidget(new WBreak());
+        toolbar.addWidget(downloadAnchor);
         status.setStyleClass("status");
         content.addWidget(status);
-        content.addWidget(new WBreak());
 
+        table.addStyleClass("dataTable");   // add: setStyleClass would remove the JWt classes Wt-itemview Wt-tableview
         table.setModel(model);
         table.setSortingEnabled(true);
+        table.setRowHeight(new WLength(30));
+        table.setHeaderHeight(new WLength(36));
         table.setWidth(new WLength(100, WLength.Unit.Percentage));   // from the panel Filters to the right edge
         table.setHeight(new WLength(680));
         content.addWidget(table);
@@ -178,19 +192,87 @@ public class CorpReporterApplication extends WApplication {
                 + "})();");
     }
 
-    /** Styles of the Filters panel. */
+    /**
+     * Page design: one blue palette.
+     * Side panel light blue (#D3E3FD) with dark blue text, accent blue (#0B57D0) for active items and the
+     * main button, light content area, white table card with a dark blue header and striped rows.
+     */
     private void addStyles() {
-        getStyleSheet().addRule("body", "font-family: Arial, Helvetica, sans-serif;");
-        getStyleSheet().addRule(".panel", "background-color:#eee; color:#000; width:320px; float:left; min-height:640px;");
-        getStyleSheet().addRule(".panelTitle", "display:block; background-color:#d7d7cd; font-size:19px; height:27px; padding:0 10px; line-height:24px;");
-        getStyleSheet().addRule(".filterLabel", "color:#006487; display:block; font-size:16px; padding-top:12px; padding-bottom:4px; margin-left:10px; cursor:default;");
-        getStyleSheet().addRule(".filterLabel.bold", "font-weight:700; cursor:pointer;");
-        getStyleSheet().addRule(".filterNameLabel", "color:#006487; display:block; font-size:13px; margin-top:4px; margin-bottom:4px; margin-left:20px; cursor:pointer;");
-        getStyleSheet().addRule(".servicesSection", "background-color:#F7F7F7; margin-top:8px; padding-bottom:8px;");
-        getStyleSheet().addRule(".searchBox", "margin-left:20px; width:260px;");
-        getStyleSheet().addRule(".content", "margin-left:340px; padding-top:6px;");
-        getStyleSheet().addRule(".heading", "color:#006487; font-size:21px; display:block; padding:6px 0 10px;");
-        getStyleSheet().addRule(".status", "display:block; color:#006487; margin:10px 0 6px;");
+        final String navy = "#041E49";        // dark blue: text, headings
+        final String panelBlue = "#D3E3FD";   // side panel, active tab, status chip
+        final String primary = "#0B57D0";     // accent: active filter, Export button, links
+        final String primaryDark = "#0842A0"; // hover of the accent, table header
+        final String ink = "#1f2a3d";
+        final String muted = "#5f6b7d";
+        final String font = "'Segoe UI', system-ui, -apple-system, Roboto, Arial, sans-serif";
+
+        // Page
+        getStyleSheet().addRule("body", "margin:0; background-color:#f6f8fc; color:" + ink + "; font-family:" + font + ";");
+
+        // Side panel
+        getStyleSheet().addRule(".panel", "position:fixed; top:0; left:0; bottom:0; width:280px; overflow-y:auto;"
+                + " background-color:" + panelBlue + "; color:" + navy + ";"
+                + " box-shadow:1px 0 0 rgba(4,30,73,0.08);");
+        getStyleSheet().addRule(".brand", "display:block; padding:22px 22px 18px; border-bottom:1px solid rgba(4,30,73,0.12);");
+        getStyleSheet().addRule(".brandMark", "display:inline-block; background-color:" + primary + "; color:#ffffff;"
+                + " font-weight:800; font-size:13px; letter-spacing:1px; padding:4px 8px; border-radius:4px; margin-right:10px;");
+        getStyleSheet().addRule(".brandName", "color:" + navy + "; font-size:16px; font-weight:700; vertical-align:middle;");
+        getStyleSheet().addRule(".panelTitle", "display:block; padding:18px 22px 4px; font-size:11px; font-weight:700;"
+                + " letter-spacing:2px; text-transform:uppercase; color:" + primary + ";");
+        getStyleSheet().addRule(".filterLabel", "display:block; color:" + navy + "; font-size:14px; font-weight:700;"
+                + " padding:14px 22px 6px; cursor:default;");
+        getStyleSheet().addRule(".filterLabel.bold", "color:" + primary + "; cursor:pointer; text-decoration:underline;");
+        getStyleSheet().addRule(".filterLabel.bold:after", "content:'  \\2715'; font-size:11px;");
+        getStyleSheet().addRule(".filterNameLabel", "display:block; color:#1f3a5f; font-size:13px; padding:5px 12px;"
+                + " margin:1px 14px 1px 22px; border-radius:4px; cursor:pointer; transition:background-color .15s, color .15s;");
+        getStyleSheet().addRule(".filterNameLabel:hover", "background-color:rgba(255,255,255,0.7); color:" + primary + ";");
+        getStyleSheet().addRule(".servicesSection", "margin-top:8px; padding-bottom:16px; border-top:1px solid rgba(4,30,73,0.12);");
+        getStyleSheet().addRule(".searchBox", "display:block; box-sizing:border-box; width:236px; margin:0 22px; padding:8px 10px;"
+                + " background-color:#ffffff; color:" + ink + "; border:1px solid rgba(4,30,73,0.18);"
+                + " border-radius:6px; font-size:13px; font-family:" + font + "; outline:none;");
+        getStyleSheet().addRule(".searchBox:focus", "border-color:" + primary + "; box-shadow:0 0 0 2px rgba(11,87,208,0.2);");
+
+        // Content area
+        getStyleSheet().addRule(".content", "margin-left:280px; padding:26px 32px;");
+        getStyleSheet().addRule(".heading", "display:block; color:" + navy + "; font-size:26px; font-weight:700; letter-spacing:-0.3px;");
+        getStyleSheet().addRule(".subtitle", "display:block; color:" + muted + "; font-size:13px; margin:4px 0 20px;");
+        getStyleSheet().addRule(".toolbar", "display:block; margin-bottom:12px;");
+
+        // Buttons
+        getStyleSheet().addRule("button.tabBtn", "font-family:" + font + "; font-size:13px; font-weight:600; color:" + navy + ";"
+                + " background-color:#ffffff; border:1px solid #c4d3ee; border-radius:18px; padding:7px 18px; margin-right:6px;"
+                + " cursor:pointer; transition:all .15s;");
+        getStyleSheet().addRule("button.tabBtn:hover", "background-color:#eef3fd; border-color:" + primary + "; color:" + primary + ";");
+        getStyleSheet().addRule("button.tabBtn[disabled]", "background-color:" + panelBlue + "; border-color:" + primary + "; color:" + navy + ";"
+                + " font-weight:700; cursor:default;");
+        getStyleSheet().addRule("button.exportBtn", "font-family:" + font + "; font-size:13px; font-weight:600; color:#ffffff;"
+                + " background-color:" + primary + "; border:1px solid " + primary + "; border-radius:18px; padding:7px 18px;"
+                + " cursor:pointer; box-shadow:0 1px 3px rgba(11,87,208,0.35); transition:all .15s;");
+        getStyleSheet().addRule("button.exportBtn:hover", "background-color:" + primaryDark + "; border-color:" + primaryDark + ";"
+                + " box-shadow:0 2px 6px rgba(11,87,208,0.4);");
+        getStyleSheet().addRule("button.exportBtn[disabled]", "opacity:0.45; cursor:default; box-shadow:none;");
+        getStyleSheet().addRule("a.downloadLink", "color:" + primary + "; font-size:13px; font-weight:600; text-decoration:none;"
+                + " border-bottom:2px solid " + primary + "; padding-bottom:1px;");
+
+        // Status line
+        getStyleSheet().addRule(".status", "display:inline-block; color:" + navy + "; background-color:" + panelBlue + "; font-size:12px;"
+                + " font-weight:600; padding:4px 12px; border-radius:12px; margin:4px 0 14px;");
+
+        // Table card
+        getStyleSheet().addRule(".dataTable", "background:linear-gradient(180deg," + primaryDark + " 0px," + primaryDark + " 36px,#ffffff 36px);"
+                + " border-radius:8px; overflow:hidden;"
+                + " box-shadow:0 1px 3px rgba(4,30,73,0.12), 0 4px 12px rgba(4,30,73,0.06); font-size:13px; color:" + ink + ";");
+        getStyleSheet().addRule(".Wt-itemview.dataTable .Wt-headerdiv, .Wt-itemview.dataTable .Wt-headerdiv .Wt-tv-rowc,"
+                + " .Wt-itemview.dataTable th", "background-color:" + primaryDark + " !important;");
+        getStyleSheet().addRule(".Wt-itemview.dataTable .Wt-header .Wt-label", "color:#ffffff; font-family:" + font + "; font-size:12px; font-weight:600;"
+                + " letter-spacing:0.3px; line-height:36px;");
+        getStyleSheet().addRule(".Wt-itemview.dataTable .Wt-tv-sh", "filter:invert(1); opacity:0.7; padding-bottom:0; margin-top:4px;");
+        getStyleSheet().addRule(".Wt-itemview.dataTable .Wt-tv-rh:hover", "background-color:" + panelBlue + ";");
+        getStyleSheet().addRule("body.Wt-ltr .Wt-tableview.dataTable .Wt-tv-br", "border-right:1px solid rgba(255,255,255,0.12);");
+        getStyleSheet().addRule(".Wt-tableview.dataTable .Wt-tv-contents", "background-image:repeating-linear-gradient(180deg,"
+                + " #ffffff 0px, #ffffff 30px, #f3f7fe 30px, #f3f7fe 60px) !important;");
+        getStyleSheet().addRule("body.Wt-ltr .Wt-tableview.dataTable .Wt-tv-contents .Wt-tv-c", "padding:0 8px;"
+                + " border-right:none; border-bottom:1px solid #edf0f5; box-sizing:border-box;");
     }
 
     /** Reads all rows of a data set and clears the filters. */
@@ -358,7 +440,7 @@ public class CorpReporterApplication extends WApplication {
             dropDowns.add(new ExcelExporter.DropDown(ORDERS_PRODUCT_COLUMN, data.headers.get(ORDERS_PRODUCT_COLUMN), products));
 
             byte[] bytes = ExcelExporter.export(current.title, data.headers, shownRows, ORDERS_NUMERIC_COLUMNS, dropDowns);
-            String fileName = "AND5_Orders_" + new java.text.SimpleDateFormat("yyyy-MM-dd_HHmm").format(new java.util.Date()) + ".xlsx";
+            String fileName = "Orders_" + new java.text.SimpleDateFormat("yyyy-MM-dd_HHmm").format(new java.util.Date()) + ".xlsx";
             XlsxResource resource = new XlsxResource(bytes);
             resource.suggestFileName(fileName);
             downloadAnchor.setLink(new WLink(resource));
